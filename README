@@ -1,0 +1,336 @@
+# Secure Express.js CRUD API
+
+JWT Authentication • Refresh Token • MongoDB
+
+This project is a **secure RESTful CRUD API** built with **Express.js**, **MongoDB**, and **JWT authentication**.  
+It supports **POST, GET, PUT, PATCH, DELETE** operations with **access token expiration handling and retry via refresh tokens**.
+
+---
+
+## 1. Tech Stack
+
+- Node.js
+- Express.js
+- MongoDB (Mongoose)
+- JSON Web Token (JWT)
+- dotenv
+
+---
+
+## 2. Features
+
+- Secure authentication using JWT
+- Access token + refresh token strategy
+- Token expiration detection
+- Retry mechanism using refresh token
+- Protected CRUD APIs
+- Clean and scalable folder structure
+
+---
+
+## 3. Project Structure
+
+backend/
+│
+├── server.js
+├── .env
+│
+├── config/
+│ └── db.js
+│
+├── models/
+│ └── User.model.js
+│
+├── utils/
+│ └── token.util.js
+│
+├── middleware/
+│ └── auth.middleware.js
+│
+├── controllers/
+│ ├── auth.controller.js
+│ ├── refreshToken.controller.js
+│ └── user.controller.js
+│
+├── routes/
+│ ├── auth.routes.js
+│ └── user.routes.js
+
+---
+
+## 4. First Step: Project Setup
+
+### 4.1 Initialize the Project
+
+```bash
+npm init -y
+
+```
+
+## 5. Environment Configuration
+
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/crud_secure
+
+JWT_ACCESS_SECRET=access_secret_key
+JWT_REFRESH_SECRET=refresh_secret_key
+
+ACCESS_TOKEN_EXPIRE=15m
+REFRESH_TOKEN_EXPIRE=7d
+
+Access tokens are short-lived
+
+Refresh tokens are long-lived
+
+Secrets must never be committed to version control
+
+``
+
+## 6. Database Connection
+
+File: config/db.js
+
+Connects the application to MongoDB using Mongoose
+
+Automatically runs when the server starts
+``
+
+## 7. User Model
+
+File: models/User.model.js
+
+Defines how user data is stored in MongoDB.
+
+Fields:
+
+name
+
+email
+
+age
+
+timestamps
+
+``
+
+## 8. Token System Explained
+
+Token Types
+|---------------------------------------------------------|
+| Token    |Expiry           |Purpose                     |
+| Access   |Token 15 minutes |Access protected APIs       |
+| Refresh  |Token 7 days     |Generate new access tokens  |
+|---------------------------------------------------------|
+### 8.1 Token Utilities 
+File: utils/token.util.js
+
+Functions:
+
+generateAccessToken(payload)
+
+generateRefreshToken(payload)
+
+Each token uses a separate secret for better security.
+
+``
+
+## 9. Authentication Flow
+
+Login Flow
+
+Client sends request to /api/auth/login
+
+Server generates:
+
+Access Token
+
+Refresh Token
+
+Client stores tokens
+
+Access token is sent with each protected request
+
+``
+
+## 10. Route Protection
+
+Middleware: middleware/auth.middleware.js
+
+What It Does
+
+Reads Authorization header
+
+Verifies access token
+
+Detects token expiration
+
+Blocks unauthorized access
+
+Required Header Format
+Authorization: Bearer <ACCESS_TOKEN>
+
+``
+
+## 11. Token Expiration Handling
+
+When an access token expires, the server responds with:
+
+{
+"message": "Access token expired",
+"code": "TOKEN_EXPIRED"
+}
+
+This allows the client to request a new access token using the refresh token.
+
+``
+
+## 12. Refresh Token Retry Mechanism
+
+Endpoint
+POST /api/auth/refresh-token
+
+Flow
+
+Client sends refresh token
+
+Server validates refresh token
+
+Server issues a new access token
+
+Client retries the original request
+
+Controller File:
+controllers/refreshToken.controller.js
+
+``
+
+## 13. CRUD Operations
+
+All CRUD routes are protected and require a valid access token.
+
+Base Route
+/api/users
+
+Endpoints
+Method Endpoint Description
+POST /api/users Create user
+GET /api/users Get all users
+GET /api/users/:id Get user by ID
+PUT /api/users/:id Full update
+PATCH /api/users/:id Partial update
+DELETE /api/users/:id Delete user
+
+Controller File:
+controllers/user.controller.js
+
+``
+
+## 14. API Access Flow Summary
+
+Login to get tokens
+
+Send access token in headers
+
+Access protected CRUD APIs
+
+If token expires:
+
+Call refresh-token endpoint
+
+Receive new access token
+
+Retry request
+
+``
+
+## 15. Server Entry Point
+
+File: server.js
+
+Responsibilities:
+
+Load environment variables
+
+Connect to MongoDB
+
+Register routes
+
+Start Express server
+
+``
+
+## 16. Running the Project
+
+Start MongoDB
+mongod
+
+Start the Server
+npm run dev
+
+Server runs at:
+
+http://localhost:5000
+
+``
+
+## 17. Security Practices Used
+
+Short-lived access tokens
+
+Refresh token retry mechanism
+
+Token expiration detection
+
+Route-level authorization
+
+Environment-based secrets
+
+``
+
+## 18. Possible Enhancements
+
+Role-based access control
+
+Input validation (Joi / Zod)
+
+Refresh token rotation
+
+Redis token blacklist
+
+Rate limiting
+
+Swagger API documentation
+
+``
+
+## 19. Final Notes
+
+This project serves as a production-ready backend foundation.
+It can be connected to any frontend or mobile application securely.
+
+Access tokens are keys 🔐
+Middleware is the gatekeeper 🛡️
+Controllers run the engine ⚙️
+
+``
+
+## 20. ERROR CODE
+
+| Code       | Name                   | When to Use                            |
+| -------    | ---------------------  | -------------------------------------  |
+| **500**    | Internal Server Error  | Generic server failure                 |
+| **502**    | Bad Gateway            | Invalid response from upstream server  |
+| **503**    | Service Unavailable    | Server overloaded or down              |
+| **504**    | Gateway Timeout        | Upstream server timeout                |
+| **400**    | Bad Request            | Invalid request body or parameters     |
+| **401**    | Unauthorized           | Missing or invalid authentication      |
+| **403**    | Forbidden              | Authenticated but no permission        |
+| **404**    | Not Found              | Resource does not exist                |  
+| **301**    | Moved Permanently      | Resource permanently moved             |
+| **302**    | Found                  | Temporary redirect                     |
+| **304**    | Not Modified           | Cached version still valid             |
+| **307**    | Temporary Redirect     | Redirect without changing HTTP method  |
+| **200**    | OK                     | Request successful (GET, PUT, PATCH)   |
+| **201**    | Created                | Resource successfully created (POST)   |
+| **202**    | Accepted               | Request accepted but processing later  |
+| **204**    | No Content             | Success with no response body (DELETE) |

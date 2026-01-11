@@ -1,0 +1,29 @@
+``
+## ROLES
+
+ADMIN
+MANAGER
+EDITOR
+USER
+
+``
+
+## Recommended Testing Order (Very Important)
+
+1️⃣ Postman
+→ Confirm routes work
+
+2️⃣ JWT Debugger
+→ Inspect token payload & expiry
+
+3️⃣ MongoDB Compass
+→ Verify DB state
+
+4️⃣ Expire tokens manually
+→ Test refresh flow
+
+5️⃣ Jest + Supertest
+→ Automate everything
+
+``
+
